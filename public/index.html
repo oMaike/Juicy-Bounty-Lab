@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Juice Bounty Lab</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Juice Bounty Lab">
+      <img src="/juice-lab-mark.svg" alt="" class="brand-mark">
+      <span>
+        <strong>Juice Bounty Lab</strong>
+        <small>Research CRUD</small>
+      </span>
+    </a>
+    <div class="session">
+      <span id="sessionSummary">Sessao anonima</span>
+      <button id="logoutBtn" class="icon-button hidden" type="button" title="Sair" aria-label="Sair">Sair</button>
+    </div>
+  </header>
+
+  <div id="toast" class="toast hidden" role="status"></div>
+
+  <main>
+    <section id="authView" class="auth-shell">
+      <div class="auth-panel">
+        <img src="/juice-lab-mark.svg" alt="" class="auth-mark">
+        <p class="eyebrow">Laboratorio controlado</p>
+        <h1>Entre para gerenciar amostras</h1>
+        <p class="muted">CRUD de laboratorio com fluxos reais de perfil, upload, integracoes e revisao.</p>
+
+        <div class="segmented" role="tablist" aria-label="Autenticacao">
+          <button class="active" type="button" data-auth-tab="login">Login</button>
+          <button type="button" data-auth-tab="register">Cadastro</button>
+          <button type="button" data-auth-tab="recovery">Recuperacao</button>
+        </div>
+
+        <form id="loginForm" class="auth-form" data-auth-panel="login">
+          <label>
+            E-mail
+            <input name="email" type="email" autocomplete="email" value="lina@juice.local" required>
+          </label>
+          <label>
+            Senha
+            <input name="password" type="password" autocomplete="current-password" value="Lina!2345" required>
+          </label>
+          <label class="check-row">
+            <input name="remember" type="checkbox" checked>
+            Manter dispositivo conectado
+          </label>
+          <button class="button primary" type="submit">Entrar</button>
+        </form>
+
+        <form id="registerForm" class="auth-form hidden" data-auth-panel="register">
+          <label>
+            Usuario
+            <input name="username" autocomplete="username" placeholder="analista" required>
+          </label>
+          <label>
+            E-mail
+            <input name="email" type="email" autocomplete="email" required>
+          </label>
+          <label>
+            Senha
+            <input name="password" type="password" autocomplete="new-password" minlength="8" required>
+          </label>
+          <button class="button primary" type="submit">Criar conta</button>
+        </form>
+
+        <form id="recoveryRequestForm" class="auth-form hidden" data-auth-panel="recovery">
+          <label>
+            E-mail da conta
+            <input name="email" type="email" autocomplete="email" required>
+          </label>
+          <button class="button primary" type="submit">Solicitar codigo</button>
+        </form>
+
+        <form id="recoveryConfirmForm" class="auth-form compact hidden" data-auth-panel="recovery">
+          <label>
+            E-mail
+            <input name="email" type="email" autocomplete="email" required>
+          </label>
+          <label>
+            Codigo
+            <input name="code" autocomplete="one-time-code" maxlength="16" required>
+          </label>
+          <label>
+            Nova senha
+            <input name="newPassword" type="password" minlength="8" autocomplete="new-password" required>
+          </label>
+          <button class="button secondary" type="submit">Definir nova senha</button>
+        </form>
+      </div>
+    </section>
+
+    <section id="appView" class="app-shell hidden">
+      <aside class="sidebar">
+        <section class="profile-summary">
+          <div class="avatar-wrap">
+            <img id="sidebarAvatar" src="/juice-lab-mark.svg" alt="" class="avatar">
+          </div>
+          <strong id="sidebarName">Usuario</strong>
+          <span id="sidebarMeta" class="muted">Equipe</span>
+        </section>
+
+        <nav class="nav-list" aria-label="Navegacao principal">
+          <button class="active" type="button" data-view-button="samples">Amostras</button>
+          <button type="button" data-view-button="profile">Perfil</button>
+          <button type="button" data-view-button="directory">Diretorio</button>
+          <button type="button" data-view-button="integrations">Integracoes</button>
+          <button type="button" data-view-button="wallet">Carteira</button>
+        </nav>
+      </aside>
+
+      <section class="workspace">
+        <section class="view" data-view="samples">
+          <div class="view-header">
+            <div>
+              <p class="eyebrow">CRUD</p>
+              <h2>Amostras de juice</h2>
+            </div>
+            <select id="sampleScope" aria-label="Filtro de amostras">
+              <option value="visible">Visiveis</option>
+              <option value="mine">Minhas</option>
+              <option value="review">Em revisao</option>
+            </select>
+          </div>
+
+          <div class="samples-layout">
+            <form id="sampleForm" class="form-panel">
+              <input type="hidden" name="id">
+              <div class="form-grid two">
+                <label>
+                  Nome
+                  <input name="name" maxlength="80" placeholder="Citrus Batch" required>
+                </label>
+                <label>
+                  Codigo do lote
+                  <input name="batchCode" maxlength="40" placeholder="A17-CIT-2026" required>
+                </label>
+                <label>
+                  Acidez
+                  <input name="acidity" type="number" min="0" max="14" step="0.1" value="3.5" required>
+                </label>
+                <label>
+                  Brix
+                  <input name="brix" type="number" min="0" max="40" step="0.1" value="10.0" required>
+                </label>
+                <label>
+                  Visibilidade
+                  <select name="visibility">
+                    <option value="private">Privada</option>
+                    <option value="team">Equipe</option>
+                    <option value="public">Publica</option>
+                  </select>
+                </label>
+              </div>
+              <label>
+                Notas tecnicas
+                <textarea name="notes" rows="4" placeholder="Observacoes sobre estabilidade, fornecedores e revisao."></textarea>
+              </label>
+              <div class="button-row">
+                <button class="button primary" type="submit">Salvar amostra</button>
+                <button id="resetSampleForm" class="button secondary" type="button">Limpar</button>
+              </div>
+            </form>
+
+            <div class="sample-column">
+              <div id="sampleList" class="sample-list"></div>
+              <article id="sampleDetail" class="detail-panel muted-panel">
+                Selecione uma amostra para ver notas, comentarios e status.
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <section class="view hidden" data-view="profile">
+          <div class="view-header">
+            <div>
+              <p class="eyebrow">Identidade</p>
+              <h2>Perfil e avatar</h2>
+            </div>
+          </div>
+          <div class="profile-layout">
+            <form id="profileForm" class="form-panel">
+              <div class="form-grid two">
+                <label>
+                  Nome publico
+                  <input name="displayName" maxlength="80" required>
+                </label>
+                <label>
+                  Cargo
+                  <input name="title" maxlength="80">
+                </label>
+                <label>
+                  Local
+                  <input name="location" maxlength="80">
+                </label>
+                <label>
+                  E-mail de recuperacao
+                  <input name="recoveryEmail" type="email">
+                </label>
+              </div>
+              <label>
+                Bio
+                <textarea name="bio" rows="5" maxlength="600"></textarea>
+              </label>
+              <label class="check-row">
+                <input name="public" type="checkbox">
+                Perfil publico no diretorio
+              </label>
+              <button class="button primary" type="submit">Atualizar perfil</button>
+            </form>
+
+            <form id="avatarForm" class="form-panel upload-panel">
+              <img id="avatarPreview" src="/juice-lab-mark.svg" alt="" class="avatar large">
+              <label>
+                Nova imagem
+                <input name="avatar" type="file" accept="image/*" required>
+              </label>
+              <button class="button secondary" type="submit">Enviar avatar</button>
+            </form>
+          </div>
+        </section>
+
+        <section class="view hidden" data-view="directory">
+          <div class="view-header">
+            <div>
+              <p class="eyebrow">Pessoas</p>
+              <h2>Diretorio de perfis</h2>
+            </div>
+            <form id="directorySearch" class="inline-form">
+              <input name="term" placeholder="Buscar usuario, equipe ou nome">
+              <button class="button secondary" type="submit">Buscar</button>
+            </form>
+          </div>
+          <div class="directory-layout">
+            <div id="directoryList" class="directory-list"></div>
+            <article id="directoryDetail" class="detail-panel muted-panel">
+              Escolha um perfil para abrir detalhes.
+            </article>
+          </div>
+        </section>
+
+        <section class="view hidden" data-view="integrations">
+          <div class="view-header">
+            <div>
+              <p class="eyebrow">Automacao</p>
+              <h2>Preview de webhook</h2>
+            </div>
+          </div>
+          <form id="previewForm" class="form-panel">
+            <label>
+              URL externa
+              <input name="url" type="url" placeholder="https://example.com" required>
+            </label>
+            <button class="button primary" type="submit">Gerar preview</button>
+          </form>
+          <article id="previewResult" class="detail-panel muted-panel">
+            O resultado do preview aparecera aqui.
+          </article>
+        </section>
+
+        <section class="view hidden" data-view="wallet">
+          <div class="view-header">
+            <div>
+              <p class="eyebrow">Creditos</p>
+              <h2>Carteira do laboratorio</h2>
+            </div>
+          </div>
+          <div class="wallet-layout">
+            <article class="wallet-card">
+              <span class="muted">Saldo atual</span>
+              <strong id="walletBalance">0</strong>
+              <span>creditos</span>
+            </article>
+            <form id="redeemForm" class="form-panel">
+              <label>
+                Codigo de cupom
+                <input name="code" placeholder="FRESH-2026" required>
+              </label>
+              <button class="button primary" type="submit">Resgatar</button>
+            </form>
+          </div>
+          <div id="couponList" class="coupon-list"></div>
+        </section>
+      </section>
+    </section>
+  </main>
+
+  <script src="/app.js" defer></script>
+</body>
+</html>
